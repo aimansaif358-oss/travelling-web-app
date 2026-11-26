@@ -2,7 +2,13 @@ import React from 'react'
 import { CiSearch } from "react-icons/ci";
 import { IoIosNotificationsOutline } from "react-icons/io";
 
+import { useSelector } from "react-redux";
+
+
+
 function AdminHeader() {
+
+    const { user } = useSelector((state) => state.home)
     return (
 
         <div
@@ -40,7 +46,8 @@ function AdminHeader() {
                 <CiSearch
                     style={{
                         marginRight: "10px",
-                        color: "gray",}}/>
+                        color: "gray",
+                    }} />
 
                 <input
                     type='text'
@@ -51,7 +58,7 @@ function AdminHeader() {
                         border: "none",
                         background: "transparent",
                         color: "gray",
-                    }}/>
+                    }} />
 
             </div>
 
@@ -68,7 +75,7 @@ function AdminHeader() {
                 <IoIosNotificationsOutline
                     style={{
                         fontSize: "20px",
-                    }}/>
+                    }} />
 
                 <span
                     style={{
@@ -77,7 +84,10 @@ function AdminHeader() {
                         color: "white",
                         padding: "6px",
                     }}>
-                    AD
+                    {user.full_name
+                        .split(" ")
+                        .map(word => word.charAt(0))
+                        .join("")}
                 </span>
 
             </div>

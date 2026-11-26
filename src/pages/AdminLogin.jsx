@@ -2,21 +2,23 @@ import bg from '../assets/images/bgimage.png'
 import logo from '../assets/images/travel-logo.png'
 import ActionButton from '../components/ActionButton'
 import AdminHome from './AdminHome'
-import React, { useState } from "react";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { useDispatch } from "react-redux";
 import { Link,useNavigate } from "react-router-dom";
 import { supabase } from "../supabase";
+import React, { useEffect, useState } from "react";
 import { setUser } from "../redux/Slices/HomeDataSlice";
+import { useSelector } from "react-redux";
 
 
 
 function AdminLogin() {
-  const [email, setEmail] = useState("Abc@gmail.com");
-  const [password, setPassword] = useState("12345");
+  const [email, setEmail] = useState("abc@gmail.com");
+  const [password, setPassword] = useState("1234");
   const [showPassword, setShowPassword] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
+    const user = useSelector((state) => state.home.user);
 
   const Login = async () => {
     try {
@@ -42,6 +44,7 @@ function AdminLogin() {
           id: user.id,
           email: user.email,
           role: "admin",
+          full_name : user?.user_metadata?.full_name
         }));
       // Navigate to Admin Dashboard
       navigate("/admin/dashboard");

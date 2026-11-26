@@ -2,11 +2,17 @@ import React, { useState, useEffect } from "react";
 import { supabase } from "../supabase";
 
 function PopularPlaces() {
+  const [imageFile, setImageFile] = useState(null);
+  const [refImage1, setRefImage1] = useState(null);
+  const [refImage2, setRefImage2] = useState(null);
+  const [refImage3, setRefImage3] = useState(null);
 
   const [search, setSearch] = useState("");
   const [showModal, setShowModal] = useState(false);
 
   const [places, setPlaces] = useState([]);
+
+  // const [popularPlaces, setPopularPlaces] = useState([]);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -24,25 +30,25 @@ function PopularPlaces() {
   // Fetch Data From Supabase
   const fetchPlaces = async () => {
 
-  const { data, error } = await supabase
-    .from("popular_places")
-    .select("*")
-    .order("created_at", { ascending: false });
+    const { data, error } = await supabase
+      .from("popular_places")
+      .select("*")
+      .order("created_at", { ascending: false });
 
-  console.log("Fetched Places:", data);
-  data?.forEach((place)=>{
-  console.log("IMAGE URL:", place.image);
-   console.log("Reference 1:", place.reference_image1);
-});
+    console.log("Fetched Places:", data);
+    data?.forEach((place) => {
+      console.log("IMAGE URL:", place.image);
+      console.log("Reference 1:", place.reference_image1);
+    });
 
-  if (error) {
-    console.log(error);
-  } 
-  else {
-    setPlaces(data);
-  }
-};
- 
+    if (error) {
+      console.log(error);
+    }
+    else {
+      setPlaces(data);
+    }
+  };
+
   useEffect(() => {
     fetchPlaces();
   }, []);
@@ -54,39 +60,121 @@ function PopularPlaces() {
       [e.target.name]: e.target.value
     });
   };
+
+
+
+  const uploadImageMain = async (fileImage1) => {
+    const url = await uploadImage(fileImage1)
+    setImageFile(url)
+
+  }
+
+
+  const uploadImage1 = async (fileImage1) => {
+    const url = await uploadImage(fileImage1)
+    setRefImage1(url)
+
+  }
+  const uploadImage2 = async (fileImage1) => {
+    const url = await uploadImage(fileImage1)
+    setRefImage2(url)
+
+  }
+  const uploadImage3 = async (fileImage1) => {
+    const url = await uploadImage(fileImage1)
+    setRefImage3(url)
+
+  }
+
+
+
+
+
+  const uploadImage = async (file) => {
+
+    if (!file) return null;
+
+    const fileName =
+      `${Date.now()}-${file.name}`;
+
+
+    const { data, error } =
+      await supabase.storage
+        .from("popular-images")
+        .upload(fileName, file);
+
+
+    if (error) {
+      console.log(error);
+      return null;
+    }
+
+
+    const { data: urlData } = supabase
+      .storage
+      .from("popular-images")
+      .getPublicUrl(fileName);
+
+
+    return urlData.publicUrl;
+  };
   // Add Place
   const createPlace = async () => {
-    console.log("Button Clicked");
-    console.log(formData);
+
+
+    const mainImageURL = (imageFile);
+
+    const ref1URL = refImage1
+    const ref2URL = (refImage2);
+    const ref3URL = (refImage3);
+
+
 
     const { data, error } = await supabase
       .from("popular_places")
       .insert([
+
         {
           name: formData.name,
           location: formData.location,
           latitude: Number(formData.latitude),
           longitude: Number(formData.longitude),
           rating: formData.rating,
-          image: formData.image,
-          reference_image1: formData.reference_image1,
-          reference_image2: formData.reference_image2,
-          reference_image3: formData.reference_image3,
-          description: formData.description,
-        },
+
+          image: mainImageURL,
+
+          reference_image1: ref1URL,
+          reference_image2: ref2URL,
+          reference_image3: ref3URL,
+
+          description: formData.description
+
+        }
+
       ])
       .select();
 
-    console.log("Data:", data);
-    console.log("Error:", error);
+
 
     if (error) {
       alert(error.message);
       return;
     }
-    alert("Data Inserted Successfully");
-  }
-  const filteredPlaces = places.filter((place) =>
+
+
+    alert("Place Created");
+
+    fetchPlaces();
+    setImageFile("")
+    setRefImage1("")
+    setRefImage2("")
+    setRefImage3("")
+
+    setShowModal(false);
+
+  };
+
+  const filteredplaces = places.filter((place) =>
 
     place.name
       ?.toLowerCase()
@@ -142,7 +230,7 @@ function PopularPlaces() {
           gap: "20px"
         }}>
         {
-          places.map((place) => (
+          filteredplaces.map((place) => (
             <div
               key={place.id}
               style={{
@@ -160,13 +248,13 @@ function PopularPlaces() {
                   height: "180px",
                   objectFit: "cover"
                 }} />
-                
+
               <div style={{ padding: "15px" }}>
 
                 <h2 style={{ color: "#093056" }}>
                   {place.name}
                 </h2>
-                  {/* Reference Images */}
+                {/* Reference Images */}
                 <div
                   style={{
                     display: "flex",
@@ -221,7 +309,7 @@ function PopularPlaces() {
                 <p>
                   {place.description}
                 </p>
-              
+
 
               </div>
 
@@ -231,6 +319,7 @@ function PopularPlaces() {
       </div>
 
       {/* MODAL */}
+
       {
         showModal &&
         <div
@@ -299,67 +388,59 @@ function PopularPlaces() {
               style={{
                 width: "100%",
                 padding: "10px",
-                margin: "8px 0"
+                margin: "8px 0"}}  />
+
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => uploadImageMain(e.target.files[0])}
+              style={{
+                width: "100%",
+                padding: "10px",
+                margin: "8px 0",
+                border: "1px solid #ccc",
+                borderRadius: "6px"
+              }}
+            />
+
+
+
+            <input
+              type="file"
+              accept=" ref image/*"
+              onChange={(e) => uploadImage1(e.target.files[0])}
+              style={{
+                width: "100%",
+                padding: "10px",
+                margin: "8px 0",
+                border: "1px solid #ccc",
+                borderRadius: "6px"
               }}
             />
 
             <input
-              name="rating"
-              placeholder="Rating"
-              value={formData.rating}
-              onChange={handleChange}
+              type="file"
+              accept=" ref image/*"
+              onChange={(e) => uploadImage2(e.target.files[0])}
               style={{
                 width: "100%",
                 padding: "10px",
-                margin: "8px 0"
+                margin: "8px 0",
+                border: "1px solid #ccc",
+                borderRadius: "6px"
               }}
             />
 
             <input
-              name="image"
-              placeholder="Main Image URL"
-              value={formData.image}
-              onChange={handleChange}
+              type="file"
+              accept=" ref image/*"
+              onChange={(e) => uploadImage3(e.target.files[0])}
               style={{
                 width: "100%",
                 padding: "10px",
-                margin: "8px 0"
-              }}
-            />
-
-            <input
-              name="reference_image1"
-              placeholder="Reference Image 1 URL"
-              value={formData.reference_image1}
-              onChange={handleChange}
-              style={{
-                width: "100%",
-                padding: "10px",
-                margin: "8px 0"
-              }}
-            />
-
-            <input
-              name="reference_image2"
-              placeholder="Reference Image 2 URL"
-              value={formData.reference_image2}
-              onChange={handleChange}
-              style={{
-                width: "100%",
-                padding: "10px",
-                margin: "8px 0"
-              }}
-            />
-
-            <input
-              name="reference_image3"
-              placeholder="Reference Image 3 URL"
-              value={formData.reference_image3}
-              onChange={handleChange}
-              style={{
-                width: "100%",
-                padding: "10px",
-                margin: "8px 0"
+                margin: "8px 0",
+                border: "1px solid #ccc",
+                borderRadius: "6px"
               }}
             />
 
@@ -408,4 +489,3 @@ function PopularPlaces() {
 
 
 export default PopularPlaces;
-

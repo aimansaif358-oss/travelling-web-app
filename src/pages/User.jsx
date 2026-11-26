@@ -6,48 +6,97 @@ import { FiEdit2, FiEye } from "react-icons/fi";
 import { supabase } from "../supabase";
 
 function User() {
-  const [usersData, setUsersData] = useState([]);
+  const [showAddUser, setShowAddUser] = useState(false);
 
-  useEffect(() => {
-    fetchUsers();
-  }, []);
+  const [newUser, setNewUser] = useState({
+    full_name: "",
+    email: "",
+    password: "",
+    role: "user"
+  });
+  const [usersData, setUsersData] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+
 
   const fetchUsers = async () => {
     const { data, error } = await supabase.functions.invoke("getUsers", {
       method: "GET", // or POST if your function expects it
     });
-
-    console.log("users" , data.users )
+    console.log("USER DATA:", data);
 
     if (error) {
       console.log(error);
     } else {
       setUsersData(data.users);
+      setUsers(data.users || []);
+      setLoading(false);
     }
   };
 
-// deleteUser
+  const deleteUser = async (userId) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this user?"
+    );
 
-const deleteUser = async (userId) => {
-  const confirmDelete = window.confirm(
-    "Are you sure you want to delete this user?"
-  );
+    if (!confirmDelete) return;
 
-  if (!confirmDelete) return;
+    const { data, error } = await supabase.functions.invoke("delete_user", {
+      body: { userId },
+    });
 
-  const { data, error } = await supabase.functions.invoke("delete_user", {
-    body: { userId },
-  });
+    if (error) {
+      alert(error.message);
+      return;
+    }
 
-  if (error) {
-    alert(error.message);
-    return;
-  }
+    alert("User deleted successfully");
 
-  alert("User deleted successfully");
+    fetchUsers(); // Refresh your table
+  };
+  const createUser = async () => {
 
-  fetchUsers(); // Refresh your table
-};
+    if (!newUser.full_name || !newUser.email || !newUser.password) {
+      alert("Please fill all fields");
+      return;
+    }
+
+    const { data, error } = await supabase.functions.invoke(
+      "create_user",
+      {
+        body: {
+          full_name: newUser.full_name,
+          email: newUser.email,
+          password: newUser.password,
+          role: newUser.role
+        }
+      }
+    );
+
+    if (error || data?.error) {
+      alert(error?.message || data.error);
+      return;
+    }
+
+    alert("User created successfully");
+
+    setShowAddUser(false);
+
+    setNewUser({
+      full_name: "",
+      email: "",
+      password: "",
+      role: "user"
+    });
+    await fetchUsers();
+
+  };
+
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
 
   return (
     <div>
@@ -57,13 +106,15 @@ const deleteUser = async (userId) => {
         paddingRight: "20px",
         display: "flex",
         flexDirection: "column",
-        gap: "30px" }}>
+        gap: "30px"
+      }}>
         <div
           style={{
             paddingTop: "30px",
             display: "flex",
             justifyContent: "space-between",
-            alignItems: "center",}}>
+            alignItems: "center",
+          }}>
           {/* Left Side */}
           <div
             style={{
@@ -76,6 +127,7 @@ const deleteUser = async (userId) => {
           {/* Right Side */}
           <div>
             <button
+              onClick={() => setShowAddUser(true)}
               style={{
                 color: "#fff",
                 background: "#6C4E49",
@@ -86,9 +138,91 @@ const deleteUser = async (userId) => {
                 paddingRight: "10px",
                 borderRadius: "10px",
                 border: "none",
-                cursor: "pointer", }}>
-              Add User
+                cursor: "pointer", }}>Add User
             </button>
+            {/* Model */}
+            {showAddUser && (
+
+              <div style={{
+                position: "fixed",
+                top: 0,
+                left: 0,
+                width: "100%",
+                height: "100%",
+                background: "rgba(0,0,0,0.5)",
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                zIndex: 100}}>
+
+                <div style={{
+                  background: "white",
+                  padding: "30px",
+                  borderRadius: "15px",
+                  width: "350px"}}>
+
+                  <h2>Add User</h2>
+
+
+                  <input
+                    placeholder="Full Name"
+                    value={newUser.full_name}
+                    onChange={(e) => setNewUser({
+                      ...newUser,
+                      full_name: e.target.value
+                    })}/>
+
+
+                  <input
+                    placeholder="Email"
+                    value={newUser.email}
+                    onChange={(e) => setNewUser({
+                      ...newUser,
+                      email: e.target.value
+                    })}/>
+
+
+                  <input
+                    placeholder="Password"
+                    type="password"
+                    value={newUser.password}
+                    onChange={(e) => setNewUser({
+                      ...newUser,
+                      password: e.target.value
+                    })}/>
+
+
+                  <select
+                    value={newUser.role}
+                    onChange={(e) => setNewUser({
+                      ...newUser,
+                      role: e.target.value
+                    })}>
+
+                    <option value="user">User</option>
+                    <option value="admin">Admin</option>
+
+                  </select>
+
+
+                  <button onClick={createUser}>
+                    Create User
+                  </button>
+
+
+                  <button
+                    onClick={() => setShowAddUser(false)}>
+                    Cancel
+                  </button>
+
+
+                </div>
+
+              </div>
+
+            )}
+
+
           </div>
         </div>
         <div
@@ -97,12 +231,14 @@ const deleteUser = async (userId) => {
             padding: "20px",
             borderRadius: "15px",
             boxShadow: "0px 2px 10px rgba(0,0,0,0.1)",
-            marginBottom: "30px" }}>
+            marginBottom: "30px"
+          }}>
           {/* Top Section */}
           <div style={{
             display: "flex",
             justifyContent: "space-between",
-            alignItems: "center" }}>
+            alignItems: "center"
+          }}>
             <h1 style={{
               fontSize: "16px",
               marginBottom: "10px",
@@ -117,11 +253,13 @@ const deleteUser = async (userId) => {
               paddingTop: "5px",
               paddingBottom: "5px",
               paddingLeft: "10px",
-              paddingRight: "10px" }}>
+              paddingRight: "10px"
+            }}>
               <CiSearch
                 style={{
                   marginRight: "10px",
-                  color: "gray"}}/>
+                  color: "gray"
+                }} />
               <input
                 type="text"
                 placeholder="Search Users..."
@@ -129,26 +267,29 @@ const deleteUser = async (userId) => {
                   outline: "none",
                   border: "none",
                   background: "transparent",
-                  color: "gray"}}/>
+                  color: "gray"
+                }} />
             </div>
           </div>
           {/* Table */}
           <div
             style={{
               marginTop: "20px",
-              marginBottom: "20px" }}>
+              marginBottom: "20px"
+            }}>
             <table
               style={{
                 width: "100%",
                 textAlign: "left",
-                borderCollapse: "collapse" }}>
+                borderCollapse: "collapse"
+              }}>
               {/* Table Head */}
               <thead>
                 <tr
                   style={{
                     color: "#4e4d4d"
                   }}>
-                  <th style={{ fontWeight: "600" }}>ID</th>
+                 
                   <th
                     style={{
                       fontWeight: "600",
@@ -172,20 +313,15 @@ const deleteUser = async (userId) => {
                 {usersData.map((item, index) => (
                   <tr
                     key={index} style={{ borderTop: "1px solid #f3f4f6" }}>
-                      {/* id */}
-                    <td style={{
-                      color: "#4e4d4d",
-                      paddingTop: "10px",
-                      paddingBottom: "10px",
-                      paddingLeft: "20px"
-                    }}>{item.id }</td>                      
+                    {/* id */}
+                    
                     {/* Name */}
                     <td style={{
                       color: "#4e4d4d",
                       paddingTop: "10px",
                       paddingBottom: "10px",
                       paddingLeft: "20px"
-                    }}>{item.user_metadata.full_name }</td>
+                    }}>{item.user_metadata.full_name || "No Name"}</td>
                     {/* Email */}
                     <td style={{ color: "gray" }}> {item.email}</td>
                     <td>
@@ -206,12 +342,12 @@ const deleteUser = async (userId) => {
                             background: "#f3f4f6",
                             border: "1px solid #d1d5db"
                           }),
-                          ...(<item className="role"></item> === "suspended" && {
+                          ...(item.role === "suspended" && {
                             color: "#ef4444",
                             background: "#fee2e2",
                             border: "1px solid #fca5a5"
                           })
-                        }}>{item.role}
+                        }}>{item.user_metadata?.role || "user"}
                       </span>
                     </td>
                     {/* Joined */}
@@ -223,35 +359,38 @@ const deleteUser = async (userId) => {
                     <td style={{
                       paddingTop: "10px",
                       paddingBottom: "10px",
-                      paddingRight: "20px"}}>
+                      paddingRight: "20px"
+                    }}>
                       <div style={{
                         display: "flex",
                         justifyContent: "flex-end",
                         alignItems: "center",
-                        gap: "5px"}}>
-                        {/* <FiEye style={{
+                        gap: "5px"
+                      }}>
+                        <FiEye style={{
                           width: "14px",
                           height: "20px",
                           padding: "8px",
                           borderRadius: "13px",
                           cursor: "pointer"
-                        }} /> */}
-                        {/* <FiEdit2 style={{
+                        }} />
+                        <FiEdit2 style={{
                           width: "14px",
                           height: "20px",
                           padding: "8px",
                           borderRadius: "13px",
                           cursor: "pointer"
-                        }} /> */}
+                        }} />
                         <RiDeleteBinLine
-                         onClick={() => deleteUser(item.id)}
+                          onClick={() => deleteUser(item.id)}
                           style={{
                             color: "#EF4444",
                             width: "14px",
                             height: "20px",
                             padding: "8px",
                             borderRadius: "13px",
-                            cursor: "pointer"}}/>
+                            cursor: "pointer"
+                          }} />
                       </div>
                     </td>
                   </tr>

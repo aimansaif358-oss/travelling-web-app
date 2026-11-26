@@ -1,4 +1,6 @@
 import React from 'react';
+import { useState, useEffect } from "react";
+import { useSelector } from "react-redux";
 import { Link, Navigate, Route, Routes, NavLink } from 'react-router-dom';
 import icon from '../assets/images/icon-logo.png'
 import logo from '../assets/images/travel-logo.png'
@@ -31,6 +33,19 @@ import { FaArrowLeft } from "react-icons/fa";
 function AdminHome() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const [admin, setAdmin] = useState(null);
+
+  useEffect(() => {
+    getAdmin();
+  }, []);
+
+  const getAdmin = async () => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    setAdmin(user);
+  };
 
   // Logut function
 
@@ -90,7 +105,7 @@ function AdminHome() {
       icon: <IoIosNotificationsOutline />
     },
     {
-      name: "Reports",
+      name: "Trips  Reports",
       path: "Reports",
       icon: <FaRegChartBar />
     },
@@ -101,7 +116,7 @@ function AdminHome() {
     },
 
   ]
-  
+
   return (
     <div style={{
       display: "flex",
@@ -177,6 +192,24 @@ function AdminHome() {
                   {item.name}
 
                 </NavLink>))}
+              {/* LOGOUT — bottom of sidebar */}
+              <button
+                onClick={handleLogout}
+                style={{
+                  background: "transparent",
+                  border: "none",
+                  position: "absolute",
+                  bottom: "20px",
+                  width: "160px",
+                  color: "#c9c2c2",
+                  cursor: "pointer",
+                  display: "flex",
+                  gap: "8px",
+                  fontSize: "15px",
+                  fontWeight: "400"
+                }}>
+                <FiLogOut />
+                Logout</button>
             </div>
           </div>
 
@@ -197,24 +230,7 @@ function AdminHome() {
           <Route path='Settings' element={<Settings />} />
         </Routes>
       </div>
-      {/* LOGOUT — bottom of sidebar */}
-      <button
-        onClick={handleLogout}
-        style={{
-          background:"transparent",
-          border:"none",
-          position: "absolute",
-          bottom: "20px",
-          width: "160px",
-          color:"#c9c2c2" ,
-          cursor: "pointer",
-          display: "flex",
-          gap: "8px",
-          fontSize: "15px",
-          fontWeight: "400"
-        }}>
-        <FiLogOut />
-        Logout</button>
+     
     </div>
 
   )

@@ -66,7 +66,7 @@ function User() {
       "create_user",
       {
         body: {
-          full_name: newUser.full_name,
+          fullName: newUser.full_name,
           email: newUser.email,
           password: newUser.password,
           role: newUser.role
@@ -74,8 +74,18 @@ function User() {
       }
     );
 
-    if (error || data?.error) {
-      alert(error?.message || data.error);
+    if (error) {
+      // non-2xx responses hide the function's message in error.context
+      let message = error.message;
+      try {
+        const body = await error.context.json();
+        if (body?.error) message = body.error;
+      } catch { /* not a JSON response */ }
+      alert(message);
+      return;
+    }
+    if (data?.error) {
+      alert(data.error);
       return;
     }
 
@@ -200,7 +210,7 @@ function User() {
                     })}>
 
                     <option value="user">User</option>
-                    <option value="admin">Admin</option>
+                    <option value="consultant">Consultant</option>
 
                   </select>
 

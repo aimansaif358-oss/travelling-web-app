@@ -8,7 +8,7 @@ import { supabase } from "../supabase";
 
 
 function SafetyMonitring() {
-  
+
   const [safetyData, setSafetyData] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -61,62 +61,65 @@ function SafetyMonitring() {
           destination
         )
       `)
+
         .order("created_at", { ascending: false });
 
       if (error) {
         console.log("SAFETY DATA ERROR:", error.message);
         return;
       }
+      const { data: locations, error: locationError } = await supabase
+        .from("location_tracking")
+        .select("*");
+
+
+      if (locationError) {
+        console.log("LOCATION ERROR:", locationError.message);
+      }
 
       console.log("SAFETY DATA:", data);
-
-      // const formattedData = data.map((item) => ({
-      //   id: item.notification_id,
-
-      //   user: item.user_id || "Unknown User",
-
-      //   trip: item.trip?.trip_name || "No Trip",
-
-      //   lastSeen: item.created_at
-      //     ? new Date(item.created_at).toLocaleString()
-      //     : "Unknown",
-
-      //   lastLocation: item.message || "Unknown",
-
-      //   alert:
-      //     item.notification_type === "Safety Alert"
-      //       ? "critical"
-      //       : "info",
-
-      //   Status:
-      //     item.notification_type === "Safety Alert"
-      //       ? "Send SOS"
-      //       : "Ping User"
-      // }));
-
+      console.log("FIRST DATA:", data?.[0]);
       const formattedData = data.map((item) => ({
+
+        // console.log("")
         id: item.notification_id,
 
-        user: item.user_id || "Unknown User",
+        user:
+          usersData?.users?.find(
+            (user) => user.id === item.user_id
+          )?.full_name
+          || item.user_name
+          || "Traveler",
 
-        trip: item.trip?.trip_name || "No Trip",
 
-        lastSeen: item.created_at
-          ? new Date(item.created_at).toLocaleString()
-          : "Unknown",
+        trip:
+          item.trip?.trip_name || "No Trip",
 
-        lastLocation: item.message || "Unknown",
+
+        lastSeen:
+          item.created_at
+            ? new Date(item.created_at).toLocaleString()
+            : "Unknown",
+
+
+        // message ko location mat banao
+        lastLocation:
+          item.location_name 
+          || "Location not available",
+
 
         alert:
           item.notification_type === "Safety Alert"
             ? "critical"
             : "info",
 
+
         Status:
           item.notification_type === "Safety Alert"
             ? "Send SOS"
             : "Ping User"
       }));
+
       setSafetyData(formattedData);
 
     } catch (error) {

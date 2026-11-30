@@ -260,8 +260,7 @@ function Settings() {
                 flexDirection: "column",
                 gap: "10px",
                 marginTop: "20px"
-              }}
-            >
+              }}>
               <label>Admin Email</label>
 
               <input

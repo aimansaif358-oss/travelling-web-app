@@ -362,14 +362,12 @@ function Dashboard() {
     trips?.forEach((trip) => {
 
       activityList.push({
-
         initials: trip.user_name
           ? trip.user_name.slice(0, 2).toUpperCase()
           : "TR",
 
         name: trip.user_name || "User",
 
-        // action: `Created trip to ${trip.trip_name}`,
         action: `Created trip to ${trip.destinations ||
           trip.destination ||
           trip.trip_name ||
@@ -378,8 +376,9 @@ function Dashboard() {
 
         tag: "Trip",
 
-        time: getTimeAgo(trip.created_at)
+        time: getTimeAgo(trip.created_at),
 
+        created_at: trip.created_at
       });
 
     });
@@ -408,7 +407,9 @@ function Dashboard() {
 
         tag: "Group",
 
-        time: getTimeAgo(group.created_at)
+        time: getTimeAgo(group.created_at),
+        created_at: group.created_at
+
 
       });
 
@@ -465,14 +466,16 @@ function Dashboard() {
       activityList.push({
 
         initials: "EX",
+        name: expense.paid_by_name || expense.user_name || "Traveler",
 
-        name: "Traveler",
-
-        action: `Added expense Rs ${expense.amount}`,
+        action: `Added expense of Rs ${expense.amount}`,
 
         tag: "Expense",
 
-        time: getTimeAgo(expense.created_at)
+        time: getTimeAgo(expense.created_at),
+
+        created_at: expense.created_at
+      
 
       });
 
@@ -502,7 +505,9 @@ function Dashboard() {
 
         tag: "Alert",
 
-        time: getTimeAgo(notify.created_at)
+        time: getTimeAgo(notify.created_at),
+        created_at: notify.created_at
+
 
       });
 

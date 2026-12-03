@@ -20,10 +20,7 @@ function Dashboard() {
 
 
   const { user } = useSelector((state) => state.home)
-  // alert (user.full_name )
   const [travelerGroups, setTravelerGroups] = useState(0);
-  // const [popularPlaces, setPopularPlaces] = useState(0);
-
   const [userChange, setUserChange] = useState("0%");
   const [tripChange, setTripChange] = useState("0%");
   const [groupChange, setGroupChange] = useState("0%");
@@ -144,9 +141,7 @@ function Dashboard() {
     }
 
     setTrips(data);
-    // setTripChange(
-    //   calculateMonthlyChange(data, "create_at")
-    // );
+    
     prepareTripChart(data);
 
   };
@@ -164,29 +159,14 @@ function Dashboard() {
       return;
     }
 
-    // setTrips(data);
+   
     setTripChange(
       count
     );
     prepareTripChart(data);
 
   };
-  // const fetchTravelerGroups = async () => {
-
-  //   const { count, error } = await supabase
-  //     .from("groups")
-  //     .select("*", { count: "exact" });
-
-  //   // alert(count )
-
-
-  //   if (error) {
-  //     console.log(error);
-  //     return;
-  //   }
-
-  //   setTravelerGroups(count || 0);
-  // };
+  
 
   const fetchTravelerGroups = async () => {
 
@@ -289,35 +269,6 @@ function Dashboard() {
     setTripData(chart);
   };
 
-
-  // const dashboardStats = [
-  //   {
-  //     title: 'Total Users',
-  //     value: users.length,
-  //     change: '+12.5% from last month',
-  //     icon: LuUsersRound,
-  //   },
-  //   {
-  //     title: 'Active Trips',
-  //     value: trips.length,
-  //     change: '+8 new this week',
-  //     icon: MdCardTravel,
-  //   },
-  //   {
-  //     title: 'Travel Groups',
-  //     value: travelerGroups,
-  //     change: '+3.2% from last month',
-  //     icon: MdOutlineGroups,
-
-  //   },
-  //   {
-  //     title: 'Popular Places',
-  //     value: popularPlaces.length,
-  //     change: '+5 added this month',
-  //     icon: FaArrowTrendUp,
-  //   },
-  // ]
-
   const dashboardStats = [
     {
       title: "Total Users",
@@ -414,43 +365,6 @@ function Dashboard() {
       });
 
     });
-
-    // const getTimeAgo = (date) => {
-
-    //   if (!date) return "";
-
-    //   const seconds = Math.floor(
-    //     (new Date() - new Date(date)) / 1000
-    //   );
-
-
-    //   if (seconds < 60) {
-    //     return `${seconds} sec ago`;
-    //   }
-
-
-    //   const minutes = Math.floor(seconds / 60);
-
-    //   if (minutes < 60) {
-    //     return `${minutes} min ago`;
-    //   }
-
-
-    //   const hours = Math.floor(minutes / 60);
-
-    //   if (hours < 24) {
-    //     return `${hours} hr ago`;
-    //   }
-
-
-    //   const days = Math.floor(hours / 24);
-
-    //   return `${days} days ago`;
-
-    // };
-
-
-
     // Expenses Activity
 
     const { data: expenses } = await supabase

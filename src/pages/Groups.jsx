@@ -12,6 +12,7 @@ function Groups() {
   const [selectedGroup, setSelectedGroup] = useState(null);
   const [showView, setShowView] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
 
   const reduxUser = useSelector((state) => state.home.user);
 
@@ -42,7 +43,7 @@ function Groups() {
       return;
     }
 
-    
+
     const { data: usersData, error: userError } =
       await supabase.functions.invoke("getUsers");
 
@@ -78,6 +79,16 @@ function Groups() {
     setLoading(false);
 
   };
+
+  const filteredGroups = groupsData.filter((item) => {
+    const search = searchTerm.toLowerCase();
+
+    return (
+      item.group_name?.toLowerCase().includes(search) ||
+      item.trip_name?.toLowerCase().includes(search) ||
+      item.user_name?.toLowerCase().includes(search)
+    );
+  });
   useEffect(() => {
     fetchGroups();
   }, []);
@@ -243,13 +254,16 @@ function Groups() {
                 }} />
               <input
                 type="text"
-                placeholder="Search Users..."
+                placeholder="Search Groups..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
                 style={{
                   outline: "none",
                   border: "none",
                   background: "transparent",
                   color: "gray"
-                }} />
+                }}
+              />
             </div>
           </div>
           {/* Table */}
@@ -291,14 +305,14 @@ function Groups() {
                       Loading groups...
                     </td>
                   </tr>
-                ) : groupsData.length === 0 ? (
+                ) : filteredGroups.length === 0 ? (
                   <tr>
                     <td colSpan="5" style={{ textAlign: "center", padding: "20px" }}>
                       No Groups Found
                     </td>
                   </tr>
                 ) : (
-                  groupsData.map((item) => (
+                  filteredGroups.map((item) => (
                     <tr key={item.group_id} style={{ borderTop: "1px solid #f3f4f6" }}>
                       <td style={{ padding: "10px 20px" }}>
                         {item.group_name || "No Name"}
